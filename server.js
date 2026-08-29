@@ -247,13 +247,19 @@ app.delete('/api/articles/:id', (req, res) => {
   res.json({ code: 0, message: '删除成功' });
 });
 
-// 图片上传
+// 图片上传（兼容 wangEditor v5 响应格式）
 app.post('/api/upload', upload.single('file'), (req, res) => {
   if (!req.file) {
-    return res.status(400).json({ code: 1, message: '请选择文件' });
+    return res.json({ errno: 1, message: '请选择文件' });
   }
   const url = `/uploads/${req.file.filename}`;
-  res.json({ code: 0, data: { url }, message: '上传成功' });
+  // wangEditor v5 要求的格式: { errno: 0, data: [{ url, alt, href }] }
+  res.json({
+    errno: 0,
+    data: [
+      { url, alt: req.file.originalname, href: url }
+    ]
+  });
 });
 
 // ============================================

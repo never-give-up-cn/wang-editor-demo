@@ -231,10 +231,7 @@ function initEditor(viewMode) {
         fieldName: 'file',
         maxFileSize: 10 * 1024 * 1024,
         allowedFileTypes: ['image/*'],
-        meta: { type: 'image' },
-        onBeforeUpload(file) {
-          return file;
-        },
+        // wangEditor v5 会自动解析 { errno: 0, data: [{ url }] } 格式
         onSuccess(file, res) {
           showToast('图片上传成功');
         },
