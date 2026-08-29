@@ -558,6 +558,190 @@ body {
 }
 
 /* ============================================
+   图片布局选择器
+   ============================================ */
+.image-layout-picker {
+  position: absolute;
+  z-index: 2500;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  width: 280px;
+  display: none;
+  overflow: hidden;
+}
+
+.image-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.image-picker-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #999;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.image-picker-close:hover {
+  color: #333;
+}
+
+.image-picker-body {
+  padding: 12px 16px 16px;
+}
+
+.image-picker-label {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 8px;
+}
+
+.image-picker-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.image-picker-row:last-child {
+  margin-bottom: 0;
+}
+
+.image-picker-btn {
+  width: 72px;
+  height: 56px;
+  border: 2px solid #e0e6ed;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.image-picker-btn:hover {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.05);
+}
+
+.image-picker-btn.active {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+}
+
+/* 布局图标 */
+.layout-icon {
+  width: 40px;
+  height: 32px;
+  position: relative;
+}
+
+.layout-icon::before {
+  content: '';
+  position: absolute;
+  background: #667eea;
+  border-radius: 2px;
+}
+
+/* 嵌入型图标 */
+.layout-inline::before {
+  width: 20px;
+  height: 16px;
+  top: 8px;
+  left: 10px;
+}
+
+.layout-inline::after {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 3px;
+  background: #ccc;
+  top: 6px;
+  left: 0;
+  box-shadow: 0 8px 0 #ccc, 0 16px 0 #ccc, 0 24px 0 #ccc;
+}
+
+/* 左环绕图标 */
+.layout-left::before {
+  width: 16px;
+  height: 14px;
+  top: 2px;
+  left: 2px;
+}
+
+.layout-left::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 3px;
+  background: #ccc;
+  top: 4px;
+  left: 20px;
+  box-shadow: 0 6px 0 #ccc, 0 12px 0 #ccc, 0 18px 0 #ccc, 0 24px 0 #ccc;
+}
+
+/* 居中图标 */
+.layout-center::before {
+  width: 20px;
+  height: 14px;
+  top: 2px;
+  left: 10px;
+}
+
+.layout-center::after {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 3px;
+  background: #ccc;
+  top: 4px;
+  left: 0;
+  box-shadow: 0 8px 0 #ccc, 0 16px 0 #ccc, 0 24px 0 #ccc;
+}
+
+/* 右环绕图标 */
+.layout-right::before {
+  width: 16px;
+  height: 14px;
+  top: 2px;
+  right: 2px;
+  left: auto;
+}
+
+.layout-right::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 3px;
+  background: #ccc;
+  top: 4px;
+  left: 0;
+  box-shadow: 0 6px 0 #ccc, 0 12px 0 #ccc, 0 18px 0 #ccc, 0 24px 0 #ccc;
+}
+
+/* 编辑器中图片可点击提示 */
+.w-e-text img {
+  cursor: pointer;
+  transition: outline 0.15s;
+}
+
+.w-e-text img:hover {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* ============================================
    响应式
    ============================================ */
 @media (max-width: 768px) {

@@ -263,6 +263,9 @@ function initEditor(viewMode) {
       config: {},
       mode: 'default',
     });
+
+    // 初始化图片点击监听（延迟等待编辑器渲染完成）
+    setTimeout(() => initImageClickListener(), 500);
   }
 }
 
@@ -356,6 +359,144 @@ function renderViewer(params) {
   }).catch((err) => {
     showToast('加载文章失败: ' + err.message, 'error');
     navigate('#/');
+  });
+}
+
+// ============================================
+// 图片布局选择器
+// ============================================
+let imagePickerVisible = false;
+let currentTargetImg = null;
+
+// 图片布局选项
+const IMAGE_LAYOUTS = [
+  { key: 'inline', label: '嵌入型', style: { display: 'inline', float: 'none', margin: '4px 0' } },
+  { key: 'left', label: '左环绕', style: { display: 'block', float: 'left', margin: '4px 16px 4px 0' } },
+  { key: 'center', label: '居中', style: { display: 'block', float: 'none', margin: '4px auto' } },
+  { key: 'right', label: '右环绕', style: { display: 'block', float: 'right', margin: '4px 0 4px 16px' } },
+];
+
+function createImagePicker() {
+  const picker = document.createElement('div');
+  picker.id = 'imageLayoutPicker';
+  picker.className = 'image-layout-picker';
+  picker.innerHTML = `
+    <div class="image-picker-header">
+      <span>布局选项</span>
+      <button class="image-picker-close" onclick="hideImagePicker()">✕</button>
+    </div>
+    <div class="image-picker-body">
+      <div class="image-picker-label">嵌入型</div>
+      <div class="image-picker-row">
+        <button class="image-picker-btn" data-layout="inline" title="嵌入型">
+          <div class="layout-icon layout-inline"></div>
+        </button>
+      </div>
+      <div class="image-picker-label">文字环绕</div>
+      <div class="image-picker-row">
+        <button class="image-picker-btn" data-layout="left" title="左环绕">
+          <div class="layout-icon layout-left"></div>
+        </button>
+        <button class="image-picker-btn" data-layout="center" title="居中">
+          <div class="layout-icon layout-center"></div>
+        </button>
+        <button class="image-picker-btn" data-layout="right" title="右环绕">
+          <div class="layout-icon layout-right"></div>
+        </button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(picker);
+
+  // 绑定点击事件
+  picker.querySelectorAll('.image-picker-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const layout = btn.dataset.layout;
+      applyImageLayout(layout);
+      hideImagePicker();
+    });
+  });
+}
+
+function showImagePicker(imgEl) {
+  let picker = document.getElementById('imageLayoutPicker');
+  if (!picker) {
+    createImagePicker();
+    picker = document.getElementById('imageLayoutPicker');
+  }
+
+  currentTargetImg = imgEl;
+  imagePickerVisible = true;
+
+  // 计算位置
+  const rect = imgEl.getBoundingClientRect();
+  const scrollTop = window.scrollY || document.documentElement.scrollTop;
+  const scrollLeft = window.scrollX || document.documentElement.scrollLeft;
+
+  picker.style.top = (rect.bottom + scrollTop + 8) + 'px';
+  picker.style.left = (rect.left + scrollLeft + rect.width / 2 - 140) + 'px';
+  picker.style.display = 'block';
+
+  // 高亮当前布局
+  const currentLayout = getCurrentLayout(imgEl);
+  picker.querySelectorAll('.image-picker-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.layout === currentLayout);
+  });
+}
+
+function hideImagePicker() {
+  const picker = document.getElementById('imageLayoutPicker');
+  if (picker) picker.style.display = 'none';
+  imagePickerVisible = false;
+  currentTargetImg = null;
+}
+
+function getCurrentLayout(imgEl) {
+  const style = imgEl.style;
+  if (style.float === 'left') return 'left';
+  if (style.float === 'right') return 'right';
+  if (style.display === 'block' && style.margin && style.margin.includes('auto')) return 'center';
+  return 'inline';
+}
+
+function applyImageLayout(layout) {
+  if (!currentTargetImg) return;
+  const config = IMAGE_LAYOUTS.find(l => l.key === layout);
+  if (!config) return;
+
+  // 重置样式
+  currentTargetImg.style.cssText = '';
+  currentTargetImg.style.maxWidth = '100%';
+
+  // 应用布局样式
+  Object.assign(currentTargetImg.style, config.style);
+
+  // 更新编辑器内容
+  if (editorInstance) {
+    editorInstance.updateHtml();
+  }
+
+  showToast('已切换为' + config.label);
+}
+
+// 初始化图片点击监听
+function initImageClickListener() {
+  const editorEl = document.getElementById('editorContainer');
+  if (!editorEl) return;
+
+  editorEl.addEventListener('click', (e) => {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+      e.stopPropagation();
+      showImagePicker(e.target);
+    }
+  });
+
+  // 点击其他地方关闭选择器
+  document.addEventListener('click', (e) => {
+    if (imagePickerVisible && !e.target.closest('#imageLayoutPicker') && e.target.tagName !== 'IMG') {
+      hideImagePicker();
+    }
   });
 }
 
